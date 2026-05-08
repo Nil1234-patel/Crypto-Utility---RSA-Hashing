@@ -1,0 +1,193 @@
+/* ==========================================================================
+   CSS Styling (The Paint & Style)
+   This file controls how everything looks (colors, shapes, layouts).
+   ========================================================================== */
+
+/* This :root section defines 'variables'. It's like a color palette we can reuse throughout the file. */
+:root {
+    /* These rgba values create translucent colors for our "Glassmorphism" effect */
+    --glass-bg: rgba(255, 255, 255, 0.25);
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    
+    /* Solid colors for text and buttons */
+    --text-color: #2c3e50;
+    --primary-color: #4a90e2; /* A nice professional blue */
+    --primary-hover: #357abd; /* A slightly darker blue for when you hover over buttons */
+}
+
+/* The 'body' targets the entire webpage background and default font */
+body {
+    margin: 0;
+    padding: 2rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    
+    /* This creates the beautiful blended gradient background */
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%), 
+                linear-gradient(45deg, rgba(74,144,226,0.1) 0%, rgba(200,100,220,0.1) 100%);
+    background-blend-mode: multiply;
+    
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center; /* Centers the main box horizontally */
+    align-items: flex-start; /* Aligns the main box near the top */
+}
+
+/* The main frosted glass box that holds everything */
+.container {
+    width: 100%;
+    max-width: 900px;
+    background: var(--glass-bg);
+    
+    /* This 'blur' creates the frosted glass effect! */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    padding: 2.5rem;
+}
+
+/* Main title styling */
+h1 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 2rem;
+    font-weight: 300;
+    color: #1a252f;
+    letter-spacing: 1px;
+}
+
+/* Styling for each individual section (Hashing, Encryption, etc.) */
+.section {
+    background: rgba(255, 255, 255, 0.5); /* Slightly more solid than the container */
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border: 1px solid rgba(255,255,255,0.6);
+}
+
+/* Section titles */
+h2 {
+    margin-top: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #34495e;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* A helpful tool to split content into two equal columns */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Two equal columns */
+    gap: 1.5rem;
+}
+
+/* Text labels above input boxes */
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+/* Styling for text inputs and large text areas */
+textarea, input[type="text"] {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.8);
+    font-family: 'Courier New', Courier, monospace; /* Typewriter font for code/keys */
+    font-size: 0.9rem;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: border-color 0.3s; /* Smooth glow effect when clicked */
+}
+
+/* When a user clicks inside a text box (focus) */
+textarea:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: var(--primary-color); /* Turns blue */
+    background: #fff;
+}
+
+/* Minimum heights for our text areas */
+textarea { min-height: 80px; }
+textarea.large { min-height: 150px; }
+
+/* Styling for all buttons */
+button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease; /* Smooth animations */
+    box-shadow: 0 4px 6px rgba(74, 144, 226, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* When the mouse hovers over a button */
+button:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px); /* Moves up slightly */
+    box-shadow: 0 6px 12px rgba(74, 144, 226, 0.3);
+}
+
+/* When the button is actively clicked */
+button:active {
+    transform: translateY(1px); /* Moves down slightly */
+}
+
+/* The gray boxes where we show outputs (like the hash) */
+.output-box {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'Courier New', Courier, monospace;
+    word-break: break-all; /* Ensures long strings wrap to the next line */
+    font-size: 0.85rem;
+    color: #333;
+    min-height: 20px;
+}
+
+/* The little popup message ("Copied to clipboard!") at the bottom */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #333;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    opacity: 0; /* Hidden by default */
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+/* When we add this class, the popup becomes visible */
+.toast.show {
+    opacity: 1;
+}
+
+/* Responsive design: On small screens (like phones), stack the columns vertically */
+@media (max-width: 768px) {
+    .grid-2 {
+        grid-template-columns: 1fr; /* One column instead of two */
+    }
+}

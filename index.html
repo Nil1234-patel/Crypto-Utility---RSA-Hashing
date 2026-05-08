@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Basic setup for the webpage -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Utility - RSA & Hashing</title>
+    
+    <!-- Link to our separate CSS styling file -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- The main wrapper that holds all our content -->
+    <div class="container">
+        <h1>🔒 Professional Crypto Utility</h1>
+
+        <!-- =========================================================
+             Educational Guide Section (For presentations)
+             ========================================================= -->
+        <div class="section" style="background: rgba(74, 144, 226, 0.1); border-color: rgba(74, 144, 226, 0.3);">
+            <details>
+                <summary style="font-size: 1.1rem; font-weight: 600; color: var(--primary-color); cursor: pointer; outline: none;">
+                    📖 Teacher's Guide: How this works
+                </summary>
+                <div style="margin-top: 1rem; font-size: 0.95rem; line-height: 1.6; color: #444;">
+                    <p><strong>1. SHA-256 Hashing (Digital Fingerprint):</strong><br>
+                    Hashing takes any text and mathematically squashes it into a fixed length string. It is a one-way street: you cannot reverse the hash to get the text. Even a tiny change (like adding a comma) completely changes the hash! This is used to verify that data has not been tampered with.</p>
+                    
+                    <p><strong>2. RSA Keys (Asymmetric Cryptography):</strong><br>
+                    Instead of a single password, RSA creates a matching pair of keys using enormous prime numbers. <br>
+                    - <strong>Public Key:</strong> Like an open padlock. You can share this with anyone. They use it to lock (encrypt) a message for you.<br>
+                    - <strong>Private Key:</strong> The only key that can open that padlock. You keep this entirely secret to unlock (decrypt) the messages.</p>
+                    
+                    <p><strong>3. Why is this tool secure?</strong><br>
+                    This tool runs 100% locally in the browser using the Web Crypto API. Your secret keys and cleartext messages are never sent over the internet or saved to a server.</p>
+                </div>
+            </details>
+        </div>
+
+        <!-- =========================================================
+             1. Hashing Section
+             ========================================================= -->
+        <div class="section">
+            <h2>1. SHA-256 Hashing</h2>
+            <p style="font-size: 0.9rem; color: #666; margin-top: -10px;">Create a unique digital fingerprint of your text.</p>
+            
+            <!-- Input text box (oninput triggers calculateHash() from script.js instantly) -->
+            <label for="hashInput">Input Text</label>
+            <input type="text" id="hashInput" placeholder="Enter text to hash..." oninput="calculateHash()">
+            
+            <!-- Output box where the hash appears -->
+            <div style="margin-top: 1rem;">
+                <label>SHA-256 Output</label>
+                <div class="output-box" id="hashOutput">Hash will appear here...</div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             2. RSA Key Generation Section
+             ========================================================= -->
+        <div class="section">
+            <h2>2. RSA Key Generation</h2>
+            <p style="font-size: 0.9rem; color: #666; margin-top: -10px;">Generate a secure 2048-bit Public and Private key pair.</p>
+            
+            <!-- Button to trigger generateKeys() from script.js -->
+            <button onclick="generateKeys()">Generate New Keys</button>
+            
+            <div class="grid-2" style="margin-top: 1.5rem;">
+                <!-- Public Key Display -->
+                <div>
+                    <label>Public Key (Share this)</label>
+                    <textarea id="pubKeyDisplay" class="large" readonly placeholder="Public key will appear here..."></textarea>
+                    <button style="margin-top: 10px; padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="copyToClipboard('pubKeyDisplay')">Copy Public Key</button>
+                </div>
+                <!-- Private Key Display -->
+                <div>
+                    <label>Private Key (Keep secret!)</label>
+                    <textarea id="privKeyDisplay" class="large" readonly placeholder="Private key will appear here..."></textarea>
+                    <button style="margin-top: 10px; padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="copyToClipboard('privKeyDisplay')">Copy Private Key</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid to put Encryption and Decryption side-by-side -->
+        <div class="grid-2">
+            
+            <!-- =========================================================
+                 3. RSA Encryption Section
+                 ========================================================= -->
+            <div class="section">
+                <h2>3. RSA Encryption</h2>
+                <p style="font-size: 0.9rem; color: #666; margin-top: -10px;">Encrypt a message using a Public Key.</p>
+                
+                <label for="encMessage">Clear Message</label>
+                <textarea id="encMessage" placeholder="Type your secret message here..."></textarea>
+                
+                <label for="encPubKey" style="margin-top: 10px;">Recipient's Public Key</label>
+                <textarea id="encPubKey" placeholder="Paste the Public Key here..."></textarea>
+                
+                <div class="actions" style="text-align: left;">
+                    <button onclick="encryptMessage()">Encrypt Message</button>
+                </div>
+                
+                <div style="margin-top: 1rem;">
+                    <label>Encrypted Result (Ciphertext)</label>
+                    <textarea id="encOutput" readonly placeholder="Encrypted message will appear here..."></textarea>
+                    <button style="margin-top: 10px; padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="copyToClipboard('encOutput')">Copy Ciphertext</button>
+                </div>
+            </div>
+
+            <!-- =========================================================
+                 4. RSA Decryption Section
+                 ========================================================= -->
+            <div class="section">
+                <h2>4. RSA Decryption</h2>
+                <p style="font-size: 0.9rem; color: #666; margin-top: -10px;">Decrypt a message using your Private Key.</p>
+                
+                <label for="decMessage">Encrypted Message (Ciphertext)</label>
+                <textarea id="decMessage" placeholder="Paste the encrypted message here..."></textarea>
+                
+                <label for="decPrivKey" style="margin-top: 10px;">Your Private Key</label>
+                <textarea id="decPrivKey" placeholder="Paste your Private Key here..."></textarea>
+                
+                <div class="actions" style="text-align: left;">
+                    <!-- Decrypt button uses a slightly different color -->
+                    <button onclick="decryptMessage()" style="background-color: #2ecc71;">Decrypt Message</button>
+                </div>
+                
+                <div style="margin-top: 1rem;">
+                    <label>Decrypted Result (Cleartext)</label>
+                    <textarea id="decOutput" readonly placeholder="Decrypted message will appear here..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             5. Educational RSA Sandbox
+             ========================================================= -->
+        <div class="section" style="margin-top: 1.5rem; background: rgba(155, 89, 182, 0.05); border-color: rgba(155, 89, 182, 0.2);">
+            <h2 style="color: #8e44ad;">🎓 5. Educational RSA Sandbox</h2>
+            <p style="font-size: 0.9rem; color: #666; margin-top: -10px;">Experiment with the raw math formulas using small prime numbers (e.g. 11, 13, 17).</p>
+            
+            <div class="grid-2" style="margin-top: 1.5rem;">
+                
+                <!-- Math Calculation Area -->
+                <div style="background: rgba(255,255,255,0.8); border: 1px solid rgba(155, 89, 182, 0.3); padding: 1.5rem; border-radius: 8px;">
+                    <h3 style="margin-top: 0; color: #333; font-size: 1.1rem;">Key Generation Math</h3>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <div style="flex: 1;">
+                            <label for="eduP">Prime 'p'</label>
+                            <input type="number" id="eduP" value="11" oninput="calculateEducationalKeys()">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="eduQ">Prime 'q'</label>
+                            <input type="number" id="eduQ" value="13" oninput="calculateEducationalKeys()">
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 10px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 6px; font-family: monospace; border: 1px solid #eee;">
+                        n = p * q = <span id="eduN" style="font-weight: bold; color: #2980b9; font-size: 1.1rem;">143</span><br>
+                        &phi;(n) = (p-1)*(q-1) = <span id="eduPhi" style="font-weight: bold; color: #27ae60; font-size: 1.1rem;">120</span>
+                    </div>
+
+                    <label style="margin-top: 15px;" for="eduE">Public Exponent 'e' <small>(must be coprime to &phi;(n))</small></label>
+                    <input type="number" id="eduE" value="7" oninput="calculateEducationalKeys()">
+                    
+                    <div style="margin-top: 10px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 6px; font-family: monospace; border: 1px solid #eee;">
+                        d = (1 mod &phi;(n)) / e = <span id="eduD" style="font-weight: bold; color: #c0392b; font-size: 1.1rem;">103</span>
+                    </div>
+                    <p id="eduError" style="color: #e74c3c; font-size: 0.85rem; font-weight: bold; margin-top: 8px; display: none;"></p>
+                </div>
+
+                <!-- Encryption/Decryption Area -->
+                <div style="background: rgba(255,255,255,0.8); border: 1px solid rgba(155, 89, 182, 0.3); padding: 1.5rem; border-radius: 8px;">
+                    <h3 style="margin-top: 0; color: #333; font-size: 1.1rem;">Encryption / Decryption</h3>
+                    
+                    <label for="eduMessage">Message Number 'M' <small>(Must be < n)</small></label>
+                    <input type="number" id="eduMessage" value="9" placeholder="Enter a number">
+                    
+                    <button onclick="educationalEncrypt()" style="background-color: #8e44ad; width: 100%; margin-top: 10px;">Encrypt: M^e mod n</button>
+                    
+                    <label style="margin-top: 15px;">Ciphertext Number 'C'</label>
+                    <input type="number" id="eduCipher" readonly style="background-color: rgba(0,0,0,0.05); font-weight: bold;">
+                    
+                    <hr style="border: 0; border-top: 1px dashed rgba(155, 89, 182, 0.4); margin: 20px 0;">
+                    
+                    <button onclick="educationalDecrypt()" style="background-color: #27ae60; width: 100%;">Decrypt: C^d mod n</button>
+                    
+                    <label style="margin-top: 15px;">Decrypted Message</label>
+                    <input type="number" id="eduDecrypted" readonly style="background-color: rgba(0,0,0,0.05); font-weight: bold;">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- This hidden div is used for the popup notification ("Copied!") -->
+    <div id="toast" class="toast">Action completed!</div>
+
+    <!-- Link to our separate JavaScript logic file -->
+    <script src="script.js"></script>
+
+</body>
+</html>
